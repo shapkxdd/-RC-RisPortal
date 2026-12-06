@@ -52,6 +52,7 @@ async def _repl(src):
         sys.stdout.flush(); sys.stderr.flush()
 `;
 
+const MODS = { pytelegrambotapi: 'telebot', 'python-telegram-bot': 'telegram', pillow: 'PIL', beautifulsoup4: 'bs4', pyyaml: 'yaml', 'opencv-python': 'cv2', 'scikit-learn': 'sklearn', 'python-dotenv': 'dotenv', 'pymongo': 'pymongo' };
 const friendly = (name, err) => {
   const msg = String(err && err.message || err);
   const last = msg.trim().split('\n').pop();
@@ -62,6 +63,7 @@ const friendly = (name, err) => {
 };
 
 async function exec(fn, src) {
+  try { await py.loadPackagesFromImports(src); } catch (e) { /* пакета нет в каталоге Pyodide — не страшно */ }
   py.globals.set('_src', src);
   return JSON.parse(await py.runPythonAsync(`await ${fn}(_src)`));
 }
@@ -75,6 +77,7 @@ self.onmessage = async e => {
       py.setStdout({ batched: t => post({ type: 'out', text: t }) });
       py.setStderr({ batched: t => post({ type: 'err', text: t }) });
       await py.runPythonAsync(PY);
+      try { await py.loadPackage('ssl'); } catch (e) { /* ssl нужен requests/telebot */ }
       post({ type: 'ready' });
     } else if (m.type === 'run') {
       post({ type: 'done', result: await exec('_execute', m.code) });
@@ -86,9 +89,10 @@ self.onmessage = async e => {
       for (const name of m.packages) {
         post({ type: 'pipout', text: 'Установка ' + name + '…' });
         try { await mp.install(name); } catch (err) { return post({ type: 'pipdone', ok: false, message: friendly(name, err) }); }
-        const mod = name.split(/[\[=<>!~ ]/)[0].replace(/-/g, '_');
-        const r = py.runPython(`import importlib\ntry:\n    importlib.import_module(${JSON.stringify(mod)})\n    _ok = True\nexcept Exception as e:\n    _ok = str(e)\n_ok`);
-        post({ type: 'pipout', text: r === true ? `Установлено: ${name} (import ${mod} работает)` : `Установлено: ${name}, но import ${mod} не удался (${r}). Имя модуля может отличаться от имени пакета.` });
+        const base = name.split(/[\[=<>!~ ]/)[0].toLowerCase();
+        const mod = MODS[base] || base.replace(/-/g, '_');
+        const r = py.runPython(`import importlib\ntry:\n    importlib.import_module(${JSON.stringify(mod)})\n    _ok = True\nexcept Exception as e:\n    _ok = type(e).__name__ + ': ' + str(e)\n_ok`);
+        post({ type: 'pipout', text: r === true ? `Установлено: ${name} (import ${mod} работает)` : `Установлено: ${name}, но import ${mod} не удался:\n${r}\nДля полного текста ошибки введите в Terminal: import ${mod}` });
       }
       post({ type: 'pipdone', ok: true });
     }

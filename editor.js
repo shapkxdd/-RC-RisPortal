@@ -2,15 +2,18 @@ import { highlight } from './highlight.js';
 
 const KW = 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ');
 const BI = 'abs all any bin bool bytes callable chr dict dir divmod enumerate eval exec filter float format getattr globals hasattr hash hex id input int isinstance iter len list locals map max min next object oct open ord pow print range repr reversed round set setattr slice sorted str sum super tuple type vars zip self Exception ValueError TypeError KeyError IndexError AttributeError RuntimeError NameError ImportError __name__ __init__ __main__'.split(' ');
-const BOT = 'aiogram asyncio Bot Dispatcher Router Message CallbackQuery types filters F CommandStart Command InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton start_polling BOT_TOKEN os logging json'.split(' ');
+const BOT = 'telebot TeleBot message_handler callback_query_handler reply_to infinity_polling polling ReplyKeyboardRemove aiogram asyncio Bot Dispatcher Router Message CallbackQuery types filters F CommandStart Command InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton start_polling BOT_TOKEN os logging json'.split(' ');
 const GEN = 'append extend insert remove pop clear sort reverse index count items keys values get update setdefault join split strip lstrip rstrip lower upper title capitalize replace startswith endswith find format encode decode isdigit isalpha copy'.split(' ');
 const MEM = {
-  message: 'answer reply text from_user chat message_id date answer_photo answer_document delete edit_text photo caption forward'.split(' '),
+  message: 'content_type reply_to_message answer reply text from_user chat message_id date answer_photo answer_document delete edit_text photo caption forward'.split(' '),
   call: 'data message from_user answer id'.split(' '),
-  bot: 'send_message send_photo send_document get_me delete_webhook set_my_commands session token'.split(' '),
+  bot: 'message_handler callback_query_handler reply_to send_message send_photo send_document edit_message_text answer_callback_query delete_message send_chat_action register_next_step_handler infinity_polling polling remove_webhook get_me set_my_commands token'.split(' '),
+  chat: 'id type title username first_name'.split(' '),
+  from_user: 'id username first_name last_name is_bot language_code'.split(' '),
+  telebot: 'TeleBot types apihelper util'.split(' '),
   dp: 'message callback_query start_polling include_router startup shutdown'.split(' '),
   F: 'text data photo from_user'.split(' '),
-  types: 'Message CallbackQuery InlineKeyboardButton InlineKeyboardMarkup ReplyKeyboardMarkup KeyboardButton BotCommand'.split(' '),
+  types: 'ReplyKeyboardRemove Message CallbackQuery InlineKeyboardButton InlineKeyboardMarkup ReplyKeyboardMarkup KeyboardButton BotCommand'.split(' '),
   filters: 'Command CommandStart StateFilter'.split(' '),
   os: 'environ getenv path listdir getcwd makedirs remove'.split(' '),
   asyncio: 'run sleep gather create_task get_event_loop Queue wait_for'.split(' '),
@@ -23,6 +26,23 @@ const MEM = {
 };
 const ALIAS = { msg: 'message', m: 'message', callback: 'call', query: 'call', cb: 'call' };
 const SNIPS = {
+  tbot: `import os
+import telebot
+
+bot = telebot.TeleBot(os.environ.get("BOT_TOKEN", "123456:TEST"), threaded=False)
+
+@bot.message_handler(commands=["start"])
+def start(message):
+    bot.reply_to(message, "Привет!")
+
+@bot.message_handler(func=lambda m: True)
+def echo(message):
+    bot.send_message(message.chat.id, message.text)
+
+bot.infinity_polling()`,
+  tbhandler: `@bot.message_handler(commands=["help"])
+def help_cmd(message):
+    bot.reply_to(message, "Помощь")`,
   aiobot: `import asyncio
 import os
 from aiogram import Bot, Dispatcher
