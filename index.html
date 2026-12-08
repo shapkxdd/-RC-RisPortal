@@ -3,32 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#2b2d30">
+<meta name="theme-color" content="#1b2a3d">
 <title>RisPortal</title>
+<link rel="icon" type="image/png" href="assets/risportal-avatar.png">
 <link rel="stylesheet" href="style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <header class="top">
-  <span class="brand">RisPortal</span>
-  <button id="runBtn" class="run"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Run</button>
+  <button id="nameBtn" class="fname" aria-label="Файлы проекта"><span id="fileName">main.py</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <span class="spacer"></span>
+  <button id="undoBtn" class="icon" aria-label="Отменить действие"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button id="redoBtn" class="icon" aria-label="Повторить действие"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <button id="fileBtn" class="icon" aria-label="Меню файла"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></button>
+  <button id="runBtn" class="run"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Run</button>
 </header>
+<div id="fileMenu" class="menu" hidden>
+  <button id="fOpen">Открыть файл</button>
+  <button id="saveBtn">Сохранить</button>
+  <button id="fDl">Скачать .py</button>
+  <button id="fCopy">Копировать код</button>
+  <div class="mrow"><span>Шрифт</span><button id="fsDown" class="keep" aria-label="Уменьшить шрифт">A−</button><button id="fsUp" class="keep" aria-label="Увеличить шрифт">A+</button></div>
+  <button id="clearBtn" class="danger">Очистить код</button>
+</div>
 <main class="ide">
-  <div class="filebar"><span class="tab">main.py</span></div>
   <div id="scroller" class="scroller"><div class="inner">
     <div id="gutter" class="gutter" aria-hidden="true"></div>
     <div class="code"><div id="errBand" class="errband" hidden></div>
       <pre id="hl" aria-hidden="true"></pre>
-      <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Редактор кода main.py"></textarea>
+      <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Редактор кода"></textarea>
     </div></div></div>
 </main>
-<div id="keys" class="keys"></div>
 <footer class="foot">by Shapk из <a href="https://t.me/Ris_Company" target="_blank" rel="noopener">RisCompany</a></footer>
-<section id="win-run" class="win sheet" hidden>
-  <div class="win-head"><span class="title">Run · main.py</span><span id="runState" class="chip">—</span>
-    <button class="icon" data-close="run" aria-label="Закрыть консоль">✕</button></div>
+
+<section id="win-run" class="win sheet tall" hidden>
+  <div class="grab"></div>
+  <div class="win-head"><div class="seg"><button id="tabCon" class="on">Консоль</button><button id="tabChat">Чат</button></div>
+    <span id="runState" class="chip">—</span><button class="icon" data-close="run" aria-label="Закрыть">✕</button></div>
   <div id="runOut" class="out"></div>
+  <div id="chat" class="chat" hidden>
+    <div id="chatLog" class="chatlog"></div>
+    <div id="chatReply" class="kbrow"></div>
+    <form id="chatForm" class="chatform"><button type="button" id="chatStart" class="pill">/start</button>
+      <input id="chatIn" placeholder="Сообщение боту" autocomplete="off" aria-label="Сообщение боту"><button class="send" aria-label="Отправить">➤</button></form>
+  </div>
 </section>
+
+<section id="win-files" class="win sheet" hidden>
+  <div class="grab"></div>
+  <div class="win-head"><span class="title">Файлы</span><button class="icon" data-close="files" aria-label="Закрыть">✕</button></div>
+  <div id="fileList" class="list"></div>
+  <form id="newForm" class="newrow"><input id="newName" placeholder="новый_файл.py" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pill">Создать</button></form>
+  <input type="file" id="fPick" accept=".py,.txt,text/plain" hidden>
+</section>
+
+<div id="card" class="card" hidden><div class="card-in">
+  <div id="cardTitle" class="card-title"></div><div id="cardText" class="card-text"></div>
+  <div class="card-btns"><button id="cardAlt" class="ghost" hidden>Отдохнуть</button><button id="cardOk" class="main">Продолжить</button></div>
+</div></div>
+<div id="toast" class="toast" hidden></div>
 <script type="module" src="main.js"></script>
 </body>
 </html>

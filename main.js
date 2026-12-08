@@ -8,37 +8,140 @@ const $ = id => document.getElementById(id);
 const tg = window.Telegram && window.Telegram.WebApp;
 try {
   if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-    if (tg.setHeaderColor) tg.setHeaderColor('#2b2d30'); if (tg.setBackgroundColor) tg.setBackgroundColor('#1e1f22'); }
+    if (tg.setHeaderColor) tg.setHeaderColor('#1b2a3d'); if (tg.setBackgroundColor) tg.setBackgroundColor('#1b2a3d'); }
 } catch (e) {}
 
 const q = new URLSearchParams(location.search).get('lib');
-const lib = LIBS[q] ? q : 'aiogram';
-const editor = new Editor(new Project(lib));
+const lib = LIBS[q] ? q : 'telebot';
+const project = new Project(lib);
+const editor = new Editor(project, lib);
 const wins = new Windows();
-$('scroller').addEventListener('click', () => $('ta').focus());
+const openLink = u => { try { if (tg && tg.openLink) return tg.openLink(u); } catch (e) {} window.open(u, '_blank'); };
 
-// панель символов
-const KEYS = [['⇥', '    ', 0], ['(', '()', 1], [')', ')', 0], ['[', '[]', 1], [']', ']', 0], ['{', '{}', 1], ['}', '}', 0],
-  ['"', '""', 1], ["'", "''", 1], [':', ':', 0], ['=', '=', 0], ['.', '.', 0], [',', ',', 0], ['#', '#', 0], ['_', '_', 0], ['↶', 'undo'], ['↷', 'redo']];
-KEYS.forEach(([label, t, back]) => {
-  const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-label', label);
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (t === 'undo' || t === 'redo') editor.undo(t === 'redo'); else editor.insertPair(t, back); });
-  $('keys').append(b);
+let toastT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); }
+$('scroller').addEventListener('click', () => $('ta').focus());
+$('fsUp').onclick = () => editor.setFont(editor.fs + 1);
+$('fsDown').onclick = () => editor.setFont(editor.fs - 1);
+$('undoBtn').onclick = () => toast(editor.undo() ? 'Действие отменено' : 'Нечего отменять');
+$('redoBtn').onclick = () => toast(editor.redo() ? 'Действие повторено' : 'Нечего повторять');
+$('clearBtn').onclick = () => card('Очистить весь код?', 'Это действие удалит содержимое текущего файла. Сначала подтвердите намерение.', {
+  okText: 'Продолжить',
+  onOk: () => card('Последнее подтверждение', 'Вы действительно хотите полностью очистить текущий файл? Отменить это действие можно кнопкой ↶.', {
+    okText: 'Да, очистить',
+    onOk: () => { editor.load(''); project.code = ''; project.save(); toast('Код очищен'); }
+  })
 });
 
-// консоль Run
-const rOut = $('runOut'), rState = $('runState');
-const setState = (t, c = '') => { rState.textContent = t; rState.className = 'chip ' + c; };
-const rPrint = (t, c) => {
-  const d = document.createElement('div'); if (c) d.className = c;
-  d.textContent = t.replace(/\n$/, ''); rOut.append(d); rOut.scrollTop = rOut.scrollHeight;
-};
+// ---- плашки (приветствие и напоминание об отдыхе) ----
+function card(title, text, { alt, onAlt, onOk, okText } = {}) {
+  $('cardTitle').textContent = title; $('cardText').textContent = text;
+  const a = $('cardAlt'); a.hidden = !alt; if (alt) a.textContent = alt;
+  a.onclick = () => { $('card').hidden = true; if (onAlt) onAlt(); };
+  $('cardOk').textContent = okText || 'Продолжить';
+  $('cardOk').onclick = () => { $('card').hidden = true; if (onOk) onOk(); };
+  $('card').hidden = false;
+}
+setTimeout(() => card(`Библиотека: ${LIBS[lib].name}`, LIBS[lib].real ? 'Код запускается прямо здесь. Библиотека ставится в фоне.' : 'Код запускается в эмуляторе Telegram прямо здесь — пишите и проверяйте бота в чате.'), 500);
+const t0 = Date.now(); let shown = 0;
+setInterval(() => {
+  const h = Math.floor((Date.now() - t0) / 3600000);
+  if (h > shown && $('card').hidden) {
+    shown = h;
+    card('Отдохнуть или продолжить работу?', `Вы работаете уже ${h} ч. Небольшой перерыв пойдёт на пользу.`, { alt: 'Отдохнуть', onAlt: () => openLink('https://www.youtube.com/') });
+  }
+}, 20000);
 
-// библиотека выбранного в боте типа ставится в фоне; после перезапуска Python — снова
+// ---- файлы ----
+const download = (name, text) => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+};
+function openFile(name) { project.active = name; project.save(); editor.load(project.code); $('fileName').textContent = name; renderFiles(); }
+function renderFiles() {
+  const box = $('fileList'); box.textContent = '';
+  project.names().forEach(n => {
+    const r = document.createElement('div'); r.className = 'frow' + (n === project.active ? ' on' : '');
+    const s = document.createElement('span'); s.textContent = '📄 ' + n; r.append(s);
+    if (n !== 'main.py') { const d = document.createElement('button'); d.className = 'del'; d.textContent = '✕'; d.setAttribute('aria-label', 'Удалить ' + n);
+      d.onclick = e => { e.stopPropagation(); project.remove(n); openFile(project.active); }; r.append(d); }
+    r.onclick = () => { openFile(n); wins.close('files'); };
+    box.append(r);
+  });
+}
+$('nameBtn').onclick = () => { renderFiles(); wins.open('files'); };
+const menu = $('fileMenu');
+$('fileBtn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+menu.addEventListener('click', e => { const b = e.target.closest('button'); e.stopPropagation(); if (b && !b.classList.contains('keep')) menu.hidden = true; });
+document.addEventListener('click', () => { menu.hidden = true; });
+$('saveBtn').onclick = () => { project.save(); toast('Сохранено ✓'); };
+$('newForm').onsubmit = e => {
+  e.preventDefault();
+  let n = $('newName').value.trim(); $('newName').value = '';
+  if (!n) return;
+  if (!/\.\w+$/.test(n)) n += '.py';
+  if (!/^[\w\-. ]+$/.test(n)) return toast('Недопустимое имя файла');
+  if (project.files[n] !== undefined) return toast('Такой файл уже есть');
+  project.add(n, ''); openFile(n); wins.close('files');
+};
+$('fOpen').onclick = () => $('fPick').click();
+$('fPick').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let n = f.name.replace(/[^\w\-. ]/g, '_'); if (project.files[n] !== undefined && n !== 'main.py') n = 'imp_' + n;
+  const txt = await f.text();
+  if (n === 'main.py') project.files['main.py'] = txt; else project.add(n, txt);
+  openFile(n); wins.close('files'); toast('Файл открыт'); e.target.value = '';
+};
+$('fDl').onclick = () => { download(project.active, editor.value); toast('Файл отправлен на скачивание'); };
+$('fCopy').onclick = async () => { try { await navigator.clipboard.writeText(editor.value); toast('Код скопирован'); } catch (e) { toast('Не удалось скопировать'); } };
+openFile(project.active);
+
+// ---- консоль и чат ----
+const rOut = $('runOut'), rState = $('runState'), chatLog = $('chatLog');
+const setState = (t, c = '') => { rState.textContent = t; rState.className = 'chip ' + c; };
+const rPrint = (t, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = t.replace(/\n$/, ''); rOut.append(d); rOut.scrollTop = rOut.scrollHeight; };
+const tab = chat => { $('tabCon').classList.toggle('on', !chat); $('tabChat').classList.toggle('on', chat); rOut.hidden = chat; $('chat').hidden = !chat; };
+$('tabCon').onclick = () => tab(false); $('tabChat').onclick = () => tab(true);
+let simOn = false;
+
+function bubble(who, text, id) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; if (id) d.dataset.id = id;
+  const t = document.createElement('div'); t.className = 'mt'; t.textContent = text; d.append(t);
+  chatLog.append(d); chatLog.scrollTop = chatLog.scrollHeight; return d;
+}
+function setInline(el, rows, id) {
+  const old = el.querySelector('.ibtns'); if (old) old.remove();
+  if (!rows || !rows.length) return;
+  const box = document.createElement('div'); box.className = 'ibtns';
+  rows.forEach(r => { const row = document.createElement('div'); row.className = 'irow';
+    r.forEach(b => { const x = document.createElement('button'); x.className = 'ibtn'; x.textContent = b.t;
+      x.onclick = () => { if (b.u) openLink(b.u); else if (b.d != null) { sim({ kind: 'callback', data: b.d, mid: +id, text: el.querySelector('.mt').textContent }); } };
+      row.append(x); }); box.append(row); });
+  el.append(box);
+}
+function setReply(rows) {
+  const box = $('chatReply'); box.textContent = '';
+  (rows || []).forEach(r => r.forEach(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => say(t); box.append(b); }));
+}
+function onChat(m) {
+  if (m.toast) return toast(m.toast);
+  if (m.who === 'sys') return bubble('sys', m.text);
+  if (m.edit) { const el = chatLog.querySelector(`[data-id="${m.id}"]`);
+    if (el) { el.querySelector('.mt').textContent = m.text; setInline(el, m.inline, m.id); } return; }
+  const el = bubble('bot', m.text, m.id); setInline(el, m.inline, m.id);
+  if (m.reply !== undefined) setReply(m.reply);
+}
+const sim = async ev => { const r = await runner.sim(ev); if (r.status === 'busy') toast('Бот занят, повторите через секунду'); };
+const say = t => { bubble('me', t); sim({ kind: 'text', text: t }); };
+$('chatForm').onsubmit = e => { e.preventDefault(); const t = $('chatIn').value.trim(); $('chatIn').value = ''; if (t) say(t); };
+$('chatStart').onclick = () => say('/start');
+
+// ---- Python ----
 let libReady = Promise.resolve({ status: 'ok' });
-const installLib = () => { libReady = runner.pip([LIBS[lib].pkg], t => rPrint(t, 'sys')); };
+const installLib = () => { if (LIBS[lib].real) libReady = runner.pip([LIBS[lib].pkg], t => rPrint(t, 'sys')); };
 const runner = createRunner(CONFIG, {
   onOut: (t, isErr) => rPrint(t, isErr ? 'err' : ''),
+  onChat, onSimReady: () => { simOn = true; tab(true); rPrint('Бот запущен в эмуляторе. Пишите ему во вкладке «Чат».', 'okk'); },
   onState: s => { if (s === 'ready') installLib(); }
 });
 wins.onClose = id => { if (id === 'run') runner.stop('run'); };
@@ -52,42 +155,32 @@ function findCause(tb) {
   editor.markHint(i + 1);
   rPrint(`\nВозможная причина (строка ${i + 1}): здесь определено «${sg[1]}», а в коде используется «${nm[1]}». Похоже на опечатку.`, 'warn');
 }
-
-function report(r) {
+function report(r, name) {
   switch (r.status) {
-    case 'ok': setState('Готово', 'good'); rPrint('\n[Выполнено без ошибок]', 'okk'); break;
+    case 'ok': simOn ? setState('Бот запущен', 'good') : setState('Готово', 'good'); rPrint('\n[Выполнено без ошибок]', 'okk'); break;
     case 'syntax':
       setState('Ошибка', 'bad');
-      rPrint(`ERROR: ${r.type}\nFile: main.py\nLine: ${r.line || 'неизвестна'}\nПричина: ${r.msg}.` +
-        (r.text ? `\n    ${r.text.trim()}` : '') + '\n\nКод не был запущен.', 'err');
+      rPrint(`ERROR: ${r.type}\nFile: ${name}\nLine: ${r.line || 'неизвестна'}\nПричина: ${r.msg}.` + (r.text ? `\n    ${r.text.trim()}` : '') + '\n\nКод не был запущен.', 'err');
       editor.markError(r.line); break;
     case 'runtime':
-      setState('Ошибка', 'bad');
-      rPrint('\n' + r.traceback.trimEnd(), 'err');
+      setState('Ошибка', 'bad'); rPrint('\n' + r.traceback.trimEnd(), 'err');
       if (r.line) { rPrint(`\nПрограмма остановилась на строке ${r.line}.`, 'err'); editor.markError(r.line); }
-      findCause(r.traceback);
-      if (/can't start new thread/.test(r.traceback))
-        rPrint('\nПодсказка: в браузере нет потоков. Для pyTelegramBotAPI используйте telebot.TeleBot("токен", threaded=False)', 'warn');
-      break;
+      findCause(r.traceback); break;
     case 'timeout': setState('Остановлено', 'bad'); rPrint(`Превышено время выполнения (${CONFIG.timeoutMs / 1000} с). Выполнение остановлено.`, 'err'); break;
     case 'busy': rPrint('Python занят. Подождите несколько секунд и нажмите Run ещё раз.', 'warn'); break;
     case 'unavailable': setState('Недоступно', 'bad'); rPrint(`Python не загружен: ${r.message || 'неизвестная ошибка'}\nПроверьте интернет и нажмите Run ещё раз.`, 'err'); break;
   }
 }
-
 $('runBtn').onclick = async () => {
   wins.open('run');
   if (runner.running && runner.kind === 'run') return;
-  rOut.textContent = ''; editor.clearError(); setState('Выполняется', 'busy');
-  if (runner.state === 'loading') rPrint('Загрузка Python (Pyodide)…', 'sys');
+  project.save(); const name = project.active;
+  rOut.textContent = ''; chatLog.textContent = ''; setReply([]); simOn = false; tab(false);
+  editor.clearError(); setState('Выполняется', 'busy');
+  if (runner.state === 'loading') { rPrint('Загрузка Python (Pyodide)…', 'sys'); await runner.ready; }
   else if (runner.running) rPrint(`Устанавливается ${LIBS[lib].name}…`, 'sys');
-  if (runner.state === 'loading') await runner.ready;
   const lr = await libReady;
-  if (lr.status === 'error' || lr.status === 'unavailable')
-    rPrint(`Библиотека ${LIBS[lib].name} не установилась: ${lr.message || ''}\nКод проверяется без неё — импорт может не пройти.\n`, 'warn');
-  else if (lr.status === 'timeout') rPrint(`Установка ${LIBS[lib].name} заняла слишком долго. Нажмите Run ещё раз.`, 'warn');
-  if (/\.(infinity_)?polling\(|start_polling\(|run_polling\(/.test(editor.value))
-    rPrint('Внимание: polling (приём сообщений из Telegram) в браузере не работает — нет сетевых соединений. Проверяется только логика кода.', 'warn');
-  const r = await runner.run(editor.value);
-  if (r.status !== 'cancelled') report(r);
+  if (lr.status === 'error' || lr.status === 'unavailable') rPrint(`Библиотека ${LIBS[lib].name} не установилась: ${lr.message || ''}\nКод запускается без неё — импорт может не пройти.\n`, 'warn');
+  const r = await runner.run(editor.value, project.files, name);
+  if (r.status !== 'cancelled') report(r, name);
 };
