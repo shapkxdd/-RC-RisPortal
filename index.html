@@ -42,6 +42,10 @@
     <span id="runState" class="chip">—</span><button class="icon" data-close="run" aria-label="Закрыть">✕</button></div>
   <div id="runOut" class="out"></div>
   <div id="chat" class="chat" hidden>
+    <div class="chat-notice" role="note" aria-label="Информация о тестовом режиме">
+      <span class="chat-notice-icon" aria-hidden="true">ⓘ</span>
+      <div><strong>Тестовый режим</strong><span>В этом чате используется локальная симуляция Telegram. Токен бота не используется, сообщения не отправляются в Telegram.</span></div>
+    </div>
     <div id="chatLog" class="chatlog"></div>
     <div id="chatReply" class="kbrow"></div>
     <form id="chatForm" class="chatform"><button type="button" id="chatStart" class="pill">/start</button>

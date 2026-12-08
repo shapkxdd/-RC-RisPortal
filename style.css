@@ -51,6 +51,11 @@ textarea::selection{background:#214283}
 .out[hidden],.chat[hidden]{display:none}
 .out .err{color:#ff8593}.out .sys{color:var(--muted)}.out .warn{color:var(--warn)}.out .okk{color:var(--green)}
 .chat{flex:1;min-height:0;display:flex;flex-direction:column}
+.chat-notice{display:flex;align-items:flex-start;gap:10px;margin:10px 12px 2px;padding:10px 12px;border:1px solid rgba(59,155,255,.22);border-radius:12px;background:rgba(59,155,255,.09);color:var(--text)}
+.chat-notice-icon{flex:0 0 auto;color:#55aaff;font-size:18px;line-height:1.2}
+.chat-notice div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.chat-notice strong{font-size:13px;font-weight:700;color:#70b7ff}
+.chat-notice span:not(.chat-notice-icon){font-size:12px;line-height:1.4;color:var(--muted)}
 .chatlog{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .msg{max-width:84%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:pop .2s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
