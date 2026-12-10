@@ -37,17 +37,43 @@ async def main():
     await dp.start_polling(bot)
 
 
-asyncio.run(main())`, ahandler: `@dp.message()
+asyncio.run(main())`,
+      ahandler: `@dp.message()
 async def handler(message: Message):
-    await message.answer(message.text)`, acallback: `@dp.callback_query(F.data == "btn")
+    await message.answer(message.text)`,
+      acallback: `@dp.callback_query(F.data == "btn")
 async def on_btn(call: CallbackQuery):
-    await call.answer("Нажато")` }
+    await call.answer("Нажато")`,
+      start_handler: `@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Привет!")`,
+      message_handler: `@dp.message()
+async def message_handler(message: Message):
+    await message.answer(message.text)`,
+      inline_keyboard: `from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+keyboard = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="Открыть", callback_data="open")]
+])`,
+      callback_handler: `@dp.callback_query(F.data == "open")
+async def callback_handler(call: CallbackQuery):
+    await call.answer()
+    await call.message.answer("Кнопка нажата")`,
+      echo_handler: `@dp.message()
+async def echo(message: Message):
+    await message.answer(message.text)`,
+      bot_start: `async def main():
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())` }
   },
   telebot: {
-    names: W('telebot TeleBot types util apihelper message_handler callback_query_handler reply_to infinity_polling polling InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove ForceReply BotCommand ParseMode'),
-    mem: { message: W('text chat from_user message_id date content_type reply_to_message photo document caption contact location'), call: W('data message from_user id chat_instance'), markup: W('add row keyboard row_width resize_keyboard one_time_keyboard'), types: W('InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove ForceReply BotCommand Message CallbackQuery'),
-      bot: W('message_handler callback_query_handler reply_to send_message send_photo send_document edit_message_text edit_message_reply_markup answer_callback_query delete_message send_chat_action register_next_step_handler infinity_polling polling get_me set_my_commands remove_webhook stop_polling'),
-      telebot: W('TeleBot types util') },
+    names: W('telebot TeleBot types message_handler callback_query_handler reply_to infinity_polling polling InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove'),
+    mem: { message: W('text chat from_user message_id date content_type reply_to_message'), call: W('data message from_user id'),
+      bot: W('message_handler callback_query_handler reply_to send_message send_photo send_document edit_message_text answer_callback_query delete_message send_chat_action register_next_step_handler infinity_polling polling get_me set_my_commands'),
+      types: W('InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove Message CallbackQuery'), telebot: W('TeleBot types') },
     snips: { tbot: `import telebot
 
 bot = telebot.TeleBot("123456:TEST")
@@ -58,11 +84,19 @@ def start(message):
     bot.reply_to(message, "Привет!")
 
 
-bot.infinity_polling()`, thandler: `@bot.message_handler(commands=["help"])
+bot.infinity_polling()`,
+      thandler: `@bot.message_handler(commands=["help"])
 def help_cmd(message):
-    bot.reply_to(message, "Помощь")`, tkb: `markup = types.InlineKeyboardMarkup()\nmarkup.add(types.InlineKeyboardButton("Кнопка", callback_data="btn"))\nbot.send_message(message.chat.id, "Выберите:", reply_markup=markup)`, tcallback: `@bot.callback_query_handler(func=lambda c: c.data == "btn")
+    bot.reply_to(message, "Помощь")`,
+      tcallback: `@bot.callback_query_handler(func=lambda c: c.data == "btn")
 def on_btn(call):
-    bot.answer_callback_query(call.id, "Нажато")` }
+    bot.answer_callback_query(call.id, "Нажато")`,
+      start_handler: `@bot.message_handler(commands=["start"])
+def start(message):
+    bot.reply_to(message, "Привет!")`,
+      message_handler: `@bot.message_handler(func=lambda message: True)
+def message_handler(message):
+    bot.send_message(message.chat.id, message.text)` }
   },
   ptb: { names: W('telegram Update Application CommandHandler MessageHandler filters ContextTypes run_polling'), mem: { update: W('message effective_user effective_chat callback_query'), context: W('bot args user_data chat_data') }, snips: {} },
   telethon: { names: W('telethon TelegramClient events NewMessage'), mem: { event: W('respond reply message text sender_id chat_id'), client: W('start run_until_disconnected send_message on') }, snips: {} }
@@ -72,12 +106,12 @@ const COMMON_SNIPS = { ifmain: `if __name__ == "__main__":
     pass
 except Exception as e:
     print(e)` };
-const ALIAS = { msg: 'message', m: 'message', callback: 'call', query: 'call', cb: 'call', c: 'call', kb: 'markup', keyboard: 'markup', mk: 'markup' };
+const ALIAS = { msg: 'message', m: 'message', callback: 'call', query: 'call', cb: 'call' };
 const KIND = { file: 'код', keyword: 'ключ.', builtin: 'встроенное', method: 'метод', member: 'метод', bot: 'библиотека', snippet: 'шаблон' };
 const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
 
-export function candidates(code, prefix, afterDot, owner, lib = 'telebot') {
-  const L = LIBS[lib] || LIBS.telebot, found = new Map();
+export function candidates(code, prefix, afterDot, owner, lib = 'aiogram') {
+  const L = LIBS[lib] || LIBS.aiogram, found = new Map();
   const add = (w, kind) => { if (!found.has(w)) found.set(w, kind); };
   if (afterDot) {
     (L.mem[owner] || COMMON[owner] || []).forEach(w => add(w, 'member'));
@@ -211,7 +245,10 @@ export class Editor {
   updatePos() {
     const p = this.ta.selectionStart, before = this.ta.value.slice(0, p);
     const ln = before.split('\n').length;
+    const col = before.length - before.lastIndexOf('\n');
     this.cl.style.setProperty('--ln', ln);
+    const pos = document.getElementById('statusPos');
+    if (pos) pos.textContent = `Строка ${ln}, столбец ${col}`;
   }
   render() {
     const code = this.ta.value;
@@ -280,7 +317,7 @@ export class Editor {
     this.ta.setSelectionRange(p - a.prefix.length, p);
     if (it.kind === 'snippet') {
       const v = this.ta.value, ls = v.lastIndexOf('\n', p - 1) + 1, ind = v.slice(ls).match(/^[ \t]*/)[0];
-      const text = ({ ...(LIBS[this.lib] || LIBS.telebot).snips, ...COMMON_SNIPS })[it.w];
+      const text = ({ ...(LIBS[this.lib] || LIBS.aiogram).snips, ...COMMON_SNIPS })[it.w];
       this.insert(text.replace(/\n/g, '\n' + ind));
     } else this.insert(it.w);
   }

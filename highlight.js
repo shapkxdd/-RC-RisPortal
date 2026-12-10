@@ -17,9 +17,14 @@ export function highlight(src) {
     if (dec) return wrap('d', m);
     if (num) return wrap('n', m);
     if (KW.has(word)) return wrap('k', m);
-    if (/(?:def|class)\s+$/.test(full.slice(Math.max(0, off - 12), off))) return wrap('f', m);
+    const before = full.slice(Math.max(0, off - 24), off);
+    if (/class\s+$/.test(before)) return wrap('d', m);
+    if (/(?:async\s+)?def\s+$/.test(before)) return wrap('f', m);
     if (word === 'self' || word === 'cls') return wrap('m', m);
     if (/^__\w+__$/.test(word)) return wrap('u', m);
+    const after = full.slice(off + m.length);
+    if (/^\s*\(/.test(after)) return wrap('f', m);
+    if (/^[A-Z][A-Z0-9_]*$/.test(word)) return wrap('d', m);
     return m;
   });
 }

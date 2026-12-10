@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#1b2a3d">
+<meta name="theme-color" content="#16171b">
 <title>RisPortal</title>
 <link rel="icon" type="image/png" href="assets/risportal-avatar.png">
 <link rel="stylesheet" href="style.css">
@@ -11,22 +11,19 @@
 </head>
 <body>
 <header class="top">
-  <button id="nameBtn" class="fname" aria-label="Файлы проекта"><span id="fileName">main.py</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button id="filesBtn" class="icon" aria-label="Файлы"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+  <span class="logo">Ris</span><span class="brand">Portal</span>
   <span class="spacer"></span>
-  <button id="undoBtn" class="icon" aria-label="Отменить действие"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-  <button id="redoBtn" class="icon" aria-label="Повторить действие"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-  <button id="fileBtn" class="icon" aria-label="Меню файла"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></button>
+  <button id="saveBtn" class="icon" aria-label="Сохранить"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>
   <button id="runBtn" class="run"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Run</button>
 </header>
-<div id="fileMenu" class="menu" hidden>
-  <button id="fOpen">Открыть файл</button>
-  <button id="saveBtn">Сохранить</button>
-  <button id="fDl">Скачать .py</button>
-  <button id="fCopy">Копировать код</button>
-  <div class="mrow"><span>Шрифт</span><button id="fsDown" class="keep" aria-label="Уменьшить шрифт">A−</button><button id="fsUp" class="keep" aria-label="Увеличить шрифт">A+</button></div>
-  <button id="clearBtn" class="danger">Очистить код</button>
-</div>
 <main class="ide">
+  <div class="filebar"><span id="fileName" class="tab">main.py</span>
+    <button id="undoBtn" class="mini" aria-label="Отменить действие" title="Отменить">↶</button>
+    <button id="redoBtn" class="mini" aria-label="Повторить действие" title="Повторить">↷</button>
+    <button id="clearBtn" class="mini danger" aria-label="Очистить весь код" title="Очистить весь код">Очистить</button>
+    <span class="spacer"></span>
+    <button id="fsDown" class="mini" aria-label="Уменьшить шрифт">A−</button><button id="fsUp" class="mini" aria-label="Увеличить шрифт">A+</button></div>
   <div id="scroller" class="scroller"><div class="inner">
     <div id="gutter" class="gutter" aria-hidden="true"></div>
     <div class="code"><div id="errBand" class="errband" hidden></div>
@@ -34,6 +31,7 @@
       <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Редактор кода"></textarea>
     </div></div></div>
 </main>
+<div class="statusbar"><span id="statusLib">Python · Telegram Bots</span><span id="statusPos">Строка 1, столбец 1</span><span id="statusMode">Подсказки включены</span></div>
 <footer class="foot">by Shapk из <a href="https://t.me/Ris_Company" target="_blank" rel="noopener">RisCompany</a></footer>
 
 <section id="win-run" class="win sheet tall" hidden>
@@ -42,10 +40,6 @@
     <span id="runState" class="chip">—</span><button class="icon" data-close="run" aria-label="Закрыть">✕</button></div>
   <div id="runOut" class="out"></div>
   <div id="chat" class="chat" hidden>
-    <div class="chat-notice" role="note" aria-label="Информация о тестовом режиме">
-      <span class="chat-notice-icon" aria-hidden="true">ⓘ</span>
-      <div><strong>Тестовый режим</strong><span>В этом чате используется локальная симуляция Telegram. Токен бота не используется, сообщения не отправляются в Telegram.</span></div>
-    </div>
     <div id="chatLog" class="chatlog"></div>
     <div id="chatReply" class="kbrow"></div>
     <form id="chatForm" class="chatform"><button type="button" id="chatStart" class="pill">/start</button>
@@ -58,9 +52,52 @@
   <div class="win-head"><span class="title">Файлы</span><button class="icon" data-close="files" aria-label="Закрыть">✕</button></div>
   <div id="fileList" class="list"></div>
   <form id="newForm" class="newrow"><input id="newName" placeholder="новый_файл.py" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pill">Создать</button></form>
+  <div class="actions"><button id="fOpen">Открыть с устройства</button><button id="fDl">Скачать .py</button><button id="fCopy">Копировать код</button></div>
   <input type="file" id="fPick" accept=".py,.txt,text/plain" hidden>
 </section>
 
+<section id="win-host" class="win host-screen" hidden aria-label="Ris Host">
+  <div class="host-top">
+    <button class="host-back" data-close="host" aria-label="Назад">←</button>
+    <div class="host-brand"><span class="host-mark">R</span><div><b>Ris Host</b><small>Локальный хостинг на Android</small></div></div>
+    <span class="host-live" id="hostNet"><i></i> Проверка сети</span>
+  </div>
+  <div class="host-content">
+    <div class="host-notice"><span class="notice-icon">⌁</span><div><b>Работа зависит от интернета</b><p>Ris Host работает на вашем Android. Для управления серверами и доступа к ним интернет на устройстве должен быть включён.</p></div></div>
+    <div class="host-hero"><div><span class="eyebrow">ЛИЧНЫЙ ХОСТИНГ</span><h2>Ваши серверы.<br><em>Под вашим контролем.</em></h2><p>Создавайте и управляйте Python-ботами с телефона.</p></div><div class="hero-orbit"><span>R</span></div></div>
+    <div class="host-section-head"><div><h3>Мои серверы</h3><p id="hostCount">Пока нет серверов</p></div><button id="hostAdd" class="add-server">＋ <span>Добавить</span></button></div>
+    <div id="hostServers" class="host-servers"></div>
+    <div class="host-speed"><div class="speed-head"><div><h3>Скорость</h3><p>Мониторинг работы серверов</p></div><span class="speed-icon">⌁</span></div><div id="hostSpeedList" class="speed-list"><div class="speed-empty">Скорость появится после подключения локального агента на Android.</div></div></div>
+    <div class="host-footnote" id="hostFootnote"><span>ⓘ</span> Откройте Termux и запустите локальный агент Ris Host на Android.</div>
+  </div>
+  <nav class="host-bottom-nav" aria-label="Навигация Ris Host">
+    <button class="active" id="hostNavHome"><span>⌂</span>Главная</button>
+    <button id="hostNavAdd"><span>＋</span>Добавить</button>
+    <button id="hostNavRefresh"><span>⟳</span>Обновить</button>
+  </nav>
+</section>
+
+<section id="hostEditor" class="win host-editor" hidden>
+  <div class="host-editor-head"><button id="hostEditorBack" class="host-back">←</button><div><b id="hostEditorTitle">Новый сервер</b><small>Настройки сервера</small></div><button id="hostDelete" class="host-delete" hidden>Удалить</button></div>
+  <div class="host-editor-body">
+    <label class="host-label">Название сервера<input id="serverName" placeholder="Например, MyTelegramBot" maxlength="40"></label>
+    <div class="host-field"><div class="host-label">Файл запуска</div><div class="file-pick"><span id="serverFileName">Файл не выбран</span><button id="serverPick">Выбрать .py</button></div><input id="serverFile" type="file" accept=".py,text/x-python" hidden></div>
+    <div class="host-error"><b>Диагностика</b><p id="serverError">Файл не выбран. Добавьте Python-файл для настройки сервера.</p></div>
+    <button id="serverSave" class="server-toggle">Сохранить сервер</button>
+    <button id="serverToggle" class="server-toggle" disabled>▶ Запустить сервер</button>
+    <p class="host-local-note">Выберите .py-файл и запустите локальный агент в Termux.</p>
+  </div>
+</section>
+
+<div id="companyAd" class="company-ad" hidden>
+  <div class="company-ad-box">
+    <button id="companyAdClose" class="company-ad-close" aria-label="Закрыть">×</button>
+    <img src="assets/risportal-avatar.png" alt="RisCompany" class="company-ad-avatar">
+    <div class="company-ad-title">Знаете, чьих рук дела RisPortal?</div>
+    <p>Ris Company! Подпишитесь на наш Telegram-канал, чтобы следить за проектами и обновлениями.</p>
+    <a class="company-ad-link" href="https://t.me/Ris_Company" target="_blank" rel="noopener">Перейти в Telegram</a>
+  </div>
+</div>
 <div id="card" class="card" hidden><div class="card-in">
   <div id="cardTitle" class="card-title"></div><div id="cardText" class="card-text"></div>
   <div class="card-btns"><button id="cardAlt" class="ghost" hidden>Отдохнуть</button><button id="cardOk" class="main">Продолжить</button></div>
