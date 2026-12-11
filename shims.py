@@ -15,6 +15,10 @@ def _next_id():
     sim.mid += 1
     return sim.mid
 
+def _token_configured(token):
+    # Проверяется только формат. Эмулятор не обращается к Telegram API.
+    return bool(re.fullmatch(r'\d{6,}:[A-Za-z0-9_-]{20,}', str(token or '').strip()))
+
 def say(text, markup=None, edit=None):
     mid = edit or _next_id()
     d = {'type': 'chat', 'who': 'bot', 'id': mid, 'text': str(text)}
@@ -150,7 +154,7 @@ class TeleBot:
     def stop_polling(self): pass
     def infinity_polling(self, *a, **k):
         sim.engine = self
-        _post({'type': 'simready', 'lib': 'telebot'})
+        _post({'type': 'simready', 'lib': 'telebot', 'tokenConfigured': _token_configured(self.token)})
     polling = infinity_polling
     def _feed(self, ev):
         if ev['kind'] == 'text':
@@ -310,7 +314,7 @@ class Router:
 class Dispatcher(Router):
     async def start_polling(self, bot, *a, **k):
         sim.engine = _AEngine(self, bot)
-        _post({'type': 'simready', 'lib': 'aiogram'})
+        _post({'type': 'simready', 'lib': 'aiogram', 'tokenConfigured': _token_configured(getattr(bot, 'token', None))})
 
 async def _match(flt, obj):
     for f in flt:

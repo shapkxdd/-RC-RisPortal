@@ -15,9 +15,9 @@ const COMMON = {
 const LIBS = {
   aiogram: {
     names: W('aiogram Bot Dispatcher Router F types filters Command CommandStart Message CallbackQuery InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove InlineKeyboardBuilder ReplyKeyboardBuilder ParseMode start_polling'),
-    mem: { message: W('answer reply text from_user chat message_id date answer_photo answer_document edit_text delete photo caption content_type'), call: W('data message from_user answer id'),
-      bot: W('send_message send_photo send_document edit_message_text delete_message answer_callback_query get_me set_my_commands delete_webhook session token'),
-      dp: W('message callback_query start_polling include_router'), F: W('text data photo from_user'), types: W('Message CallbackQuery InlineKeyboardButton InlineKeyboardMarkup ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove'),
+    mem: { message: W('answer reply text from_user chat message_id date answer_photo answer_document answer_video answer_voice answer_location edit_text delete photo caption content_type bot'), call: W('data message from_user answer id bot chat_instance'),
+      bot: W('send_message send_photo send_document send_video send_audio send_voice send_location send_polling edit_message_text delete_message answer_callback_query get_me set_my_commands delete_webhook session token get_chat get_chat_member'),
+      dp: W('message callback_query edited_message channel_post inline_query start_polling include_router shutdown startup'), F: W('text data photo from_user'), types: W('Message CallbackQuery InlineKeyboardButton InlineKeyboardMarkup ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove'),
       filters: W('Command CommandStart CommandObject'), aiogram: W('Bot Dispatcher Router F types filters') },
     snips: { aiobot: `import asyncio
 from aiogram import Bot, Dispatcher
@@ -71,7 +71,7 @@ if __name__ == "__main__":
   },
   telebot: {
     names: W('telebot TeleBot types message_handler callback_query_handler reply_to infinity_polling polling InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove'),
-    mem: { message: W('text chat from_user message_id date content_type reply_to_message'), call: W('data message from_user id'),
+    mem: { message: W('text chat from_user message_id date content_type reply_to_message json entities caption photo document audio video voice sticker location contact reply_to_message'), call: W('data message from_user id'),
       bot: W('message_handler callback_query_handler reply_to send_message send_photo send_document edit_message_text answer_callback_query delete_message send_chat_action register_next_step_handler infinity_polling polling get_me set_my_commands'),
       types: W('InlineKeyboardMarkup InlineKeyboardButton ReplyKeyboardMarkup KeyboardButton ReplyKeyboardRemove Message CallbackQuery'), telebot: W('TeleBot types') },
     snips: { tbot: `import telebot
@@ -107,7 +107,8 @@ const COMMON_SNIPS = { ifmain: `if __name__ == "__main__":
 except Exception as e:
     print(e)` };
 const ALIAS = { msg: 'message', m: 'message', callback: 'call', query: 'call', cb: 'call' };
-const KIND = { file: 'код', keyword: 'ключ.', builtin: 'встроенное', method: 'метод', member: 'метод', bot: 'библиотека', snippet: 'шаблон' };
+const KIND = { file: 'в проекте', keyword: 'ключевое', builtin: 'Python', method: 'метод', member: 'метод', bot: 'библиотека', snippet: 'шаблон' };
+const HELP = { message_handler: 'Обработчик входящих сообщений', callback_query_handler: 'Обработчик нажатий inline-кнопок', send_message: 'Отправить сообщение в чат', reply_to: 'Ответить на сообщение', answer: 'Ответить пользователю', message: 'Обработчик сообщений', callback_query: 'Обработчик callback-запросов', infinity_polling: 'Запустить получение обновлений', polling: 'Запустить polling', send_photo: 'Отправить фото', send_document: 'Отправить файл', edit_message_text: 'Изменить текст сообщения', register_next_step_handler: 'Следующий шаг диалога', start_polling: 'Запустить бота', include_router: 'Подключить Router', CommandStart: 'Фильтр команды /start', InlineKeyboardMarkup: 'Разметка inline-клавиатуры', InlineKeyboardButton: 'Кнопка inline-клавиатуры' };
 const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
 
 export function candidates(code, prefix, afterDot, owner, lib = 'aiogram') {
@@ -296,7 +297,7 @@ export class Editor {
   showAc() {
     const a = this.ac, pop = this.pop;
     pop.innerHTML = a.items.map((it, i) =>
-      `<div class="ac-i${i === a.sel ? ' sel' : ''}" data-i="${i}"><span><b>${it.w.slice(0, a.prefix.length)}</b>${it.w.slice(a.prefix.length)}</span><small>${KIND[it.kind]}</small></div>`).join('');
+      `<div class="ac-i${i === a.sel ? ' sel' : ''}" data-i="${i}"><span><b>${it.w.slice(0, a.prefix.length)}</b>${it.w.slice(a.prefix.length)}</span><small>${HELP[it.w] || KIND[it.kind]}</small></div>`).join('');
     pop.hidden = false;
     const probe = document.createElement('span');
     probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:var(--fs) var(--mono)';

@@ -36,10 +36,15 @@
 
 <section id="win-run" class="win sheet tall" hidden>
   <div class="grab"></div>
-  <div class="win-head"><div class="seg"><button id="tabCon" class="on">Консоль</button><button id="tabChat">Чат</button></div>
+  <div class="win-head"><div class="seg run-tabs">
+      <button id="tabCon" class="on">Терминал</button>
+      <button id="tabChatLocal">Чат без токена</button>
+      <button id="tabChatToken">Чат с токеном</button>
+    </div>
     <span id="runState" class="chip">—</span><button class="icon" data-close="run" aria-label="Закрыть">✕</button></div>
   <div id="runOut" class="out"></div>
   <div id="chat" class="chat" hidden>
+    <div id="chatModeInfo" class="chat-mode-info">Локальная проверка логики бота. Сообщения не отправляются в Telegram.</div>
     <div id="chatLog" class="chatlog"></div>
     <div id="chatReply" class="kbrow"></div>
     <form id="chatForm" class="chatform"><button type="button" id="chatStart" class="pill">/start</button>
@@ -56,45 +61,13 @@
   <input type="file" id="fPick" accept=".py,.txt,text/plain" hidden>
 </section>
 
-<section id="win-host" class="win host-screen" hidden aria-label="Ris Host">
-  <div class="host-top">
-    <button class="host-back" data-close="host" aria-label="Назад">←</button>
-    <div class="host-brand"><span class="host-mark">R</span><div><b>Ris Host</b><small>Локальный хостинг на Android</small></div></div>
-    <span class="host-live" id="hostNet"><i></i> Проверка сети</span>
-  </div>
-  <div class="host-content">
-    <div class="host-notice"><span class="notice-icon">⌁</span><div><b>Работа зависит от интернета</b><p>Ris Host работает на вашем Android. Для управления серверами и доступа к ним интернет на устройстве должен быть включён.</p></div></div>
-    <div class="host-hero"><div><span class="eyebrow">ЛИЧНЫЙ ХОСТИНГ</span><h2>Ваши серверы.<br><em>Под вашим контролем.</em></h2><p>Создавайте и управляйте Python-ботами с телефона.</p></div><div class="hero-orbit"><span>R</span></div></div>
-    <div class="host-section-head"><div><h3>Мои серверы</h3><p id="hostCount">Пока нет серверов</p></div><button id="hostAdd" class="add-server">＋ <span>Добавить</span></button></div>
-    <div id="hostServers" class="host-servers"></div>
-    <div class="host-speed"><div class="speed-head"><div><h3>Скорость</h3><p>Мониторинг работы серверов</p></div><span class="speed-icon">⌁</span></div><div id="hostSpeedList" class="speed-list"><div class="speed-empty">Скорость появится после подключения локального агента на Android.</div></div></div>
-    <div class="host-footnote" id="hostFootnote"><span>ⓘ</span> Откройте Termux и запустите локальный агент Ris Host на Android.</div>
-  </div>
-  <nav class="host-bottom-nav" aria-label="Навигация Ris Host">
-    <button class="active" id="hostNavHome"><span>⌂</span>Главная</button>
-    <button id="hostNavAdd"><span>＋</span>Добавить</button>
-    <button id="hostNavRefresh"><span>⟳</span>Обновить</button>
-  </nav>
-</section>
-
-<section id="hostEditor" class="win host-editor" hidden>
-  <div class="host-editor-head"><button id="hostEditorBack" class="host-back">←</button><div><b id="hostEditorTitle">Новый сервер</b><small>Настройки сервера</small></div><button id="hostDelete" class="host-delete" hidden>Удалить</button></div>
-  <div class="host-editor-body">
-    <label class="host-label">Название сервера<input id="serverName" placeholder="Например, MyTelegramBot" maxlength="40"></label>
-    <div class="host-field"><div class="host-label">Файл запуска</div><div class="file-pick"><span id="serverFileName">Файл не выбран</span><button id="serverPick">Выбрать .py</button></div><input id="serverFile" type="file" accept=".py,text/x-python" hidden></div>
-    <div class="host-error"><b>Диагностика</b><p id="serverError">Файл не выбран. Добавьте Python-файл для настройки сервера.</p></div>
-    <button id="serverSave" class="server-toggle">Сохранить сервер</button>
-    <button id="serverToggle" class="server-toggle" disabled>▶ Запустить сервер</button>
-    <p class="host-local-note">Выберите .py-файл и запустите локальный агент в Termux.</p>
-  </div>
-</section>
 
 <div id="companyAd" class="company-ad" hidden>
   <div class="company-ad-box">
     <button id="companyAdClose" class="company-ad-close" aria-label="Закрыть">×</button>
     <img src="assets/risportal-avatar.png" alt="RisCompany" class="company-ad-avatar">
     <div class="company-ad-title">Знаете, чьих рук дела RisPortal?</div>
-    <p>Ris Company! Подпишитесь на наш Telegram-канал, чтобы следить за проектами и обновлениями.</p>
+    <p>Ris Company! Подпишитесь на Telegram-канал, чтобы следить за проектами и обновлениями.</p>
     <a class="company-ad-link" href="https://t.me/Ris_Company" target="_blank" rel="noopener">Перейти в Telegram</a>
   </div>
 </div>
